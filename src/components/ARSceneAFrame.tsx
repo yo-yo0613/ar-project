@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useMemo, useEffect, useRef } from 'react';
+import React, { useMemo, useEffect, useRef, useState } from 'react';
 import 'aframe';
 import 'mind-ar/dist/mindar-image-aframe.prod.js';
 import '../aframe-components'; // Import our custom dynamic-sprite component
@@ -8,6 +8,26 @@ import { useTimer } from '../context/TimerContext';
 export const ARSceneAFrame: React.FC = () => {
   const { companionState, triggerCompanionReaction, setIsTargetFound } = useTimer();
   const targetRef = useRef<any>(null);
+  const sceneRef = useRef<any>(null);
+  const [isArReady, setIsArReady] = useState(false);
+
+  useEffect(() => {
+    const sceneEl = sceneRef.current;
+    if (!sceneEl) return;
+
+    const onArReady = () => {
+      setIsArReady(true);
+    };
+
+    sceneEl.addEventListener('arReady', onArReady);
+    // Fallback timeout in case arReady event is missed
+    const fallbackTimer = window.setTimeout(() => setIsArReady(true), 3500);
+
+    return () => {
+      sceneEl.removeEventListener('arReady', onArReady);
+      window.clearTimeout(fallbackTimer);
+    };
+  }, []);
 
   useEffect(() => {
     const targetElement = targetRef.current;
@@ -41,7 +61,30 @@ export const ARSceneAFrame: React.FC = () => {
 
   return (
     <div className="ar-container" onClick={triggerCompanionReaction}>
+      {!isArReady && (
+        <div style={{
+          position: 'fixed',
+          top: '38%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          zIndex: 5,
+          background: '#FFF9E6',
+          border: '3px solid #5C4033',
+          borderRadius: '20px',
+          padding: '14px 22px',
+          boxShadow: '0 4px 0 #5C4033',
+          color: '#5C4033',
+          fontWeight: 800,
+          fontSize: '0.95rem',
+          textAlign: 'center',
+          pointerEvents: 'none',
+          whiteSpace: 'nowrap'
+        }}>
+          📷 正在喚醒小怪獸的眼睛...
+        </div>
+      )}
       <a-scene 
+        ref={sceneRef}
         mindar-image="imageTargetSrc: /targets.mind; uiScanning: no; uiLoading: no;" 
         color-space="sRGB" 
         renderer="colorManagement: true, physicallyCorrectLights" 

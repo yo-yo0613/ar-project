@@ -196,20 +196,29 @@ body {
 
 /* AR Container */
 .ar-container {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
   z-index: 1;
 }
 
-/* Force A-Frame video and canvas to center perfectly */
-video, .a-canvas {
-  position: absolute !important;
-  left: 50% !important;
-  top: 50% !important;
-  transform: translate(-50%, -50%) !important;
+/* Force A-Frame video and canvas to fill screen cleanly on iOS & Android */
+.ar-container video,
+.ar-container .a-canvas,
+video,
+.a-canvas {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
+  object-fit: cover !important;
   margin: 0 !important;
 }
 
